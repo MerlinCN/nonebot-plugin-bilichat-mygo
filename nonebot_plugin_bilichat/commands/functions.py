@@ -48,17 +48,13 @@ async def fetch_check(state: T_State, msg: UniMsg, target: MsgTarget):
 
     bililink = None
     for _msg in _msgs[Text] + _msgs[Hyper]:
-        # b23 格式的链接
-        _msg_str = _msg.__repr__()
-        if "b23" in _msg_str:
-            if b23 := re.search(r"b23.(tv|wtf)[\\/]+(\w+)", _msg_str):  # type: ignore
-                bililink = await b23_extract(list(b23.groups()))
-                break
-        # av bv cv 格式和动态的链接
-        for seg in ("av", "bv", "cv", "dynamic", "opus", "t.bilibili.com"):
-            if seg in _msg_str.lower():
-                bililink = _msg_str
-                break
+        _msg_str = str(_msg.data)
+        if b23 := re.search(r"(?i)(?<![a-z0-9])b23\.(tv|wtf)[\\/]+([\w-]+)(?![a-z0-9])", _msg_str):
+            bililink = await b23_extract(list(b23.groups()))
+            break
+        if matched := re.search(r"(?i)(?<![a-z0-9])(?:dynamic|opus|t\.bilibili\.com)/\d{1,128}(?!\d)", _msg_str):
+            bililink = matched.group()
+            break
 
     if not bililink:
         raise FinishedException
@@ -66,7 +62,7 @@ async def fetch_check(state: T_State, msg: UniMsg, target: MsgTarget):
     content: Dynamic | None = None
 
     try:
-        if matched := re.search(r"(dynamic|opus|t.bilibili.com)/(\d{1,128})", bililink):
+        if matched := re.fullmatch(r"(?i)(?:dynamic|opus|t\.bilibili\.com)/\d{1,128}", bililink):
             _id = matched.group()
             logger.info(f"dynamic id: {_id}")
             content = await Dynamic.from_id(_id)
