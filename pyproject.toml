@@ -10,7 +10,7 @@ authors = [
     { name = "Merlin", email = "merlin@merlinblog.cn" },
 ]
 dependencies = [
-    "bilireq@git+https://github.com/MerlinCN/bilireq.git",
+    "bilireq@git+https://github.com/MerlinCN/bilireq.git@main",
     "qrcode>=7.4.2",
     "pillow>=9.5.0",
     "lxml>=4.9.2",
